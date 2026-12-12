@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Néstor — Protección local</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #172033;
+      --border: #334155;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --primary: #38bdf8;
+      --danger: #fb7185;
+      --warning: #fbbf24;
+      --ok: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 18px;
+    }
+
+    h1 {
+      margin: 8px 0 4px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="url"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b1220;
+      color: var(--text);
+      padding: 11px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+    }
+
+    button,
+    .button-link {
+      min-height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #082f49;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 3px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    .result {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .warning {
+      color: var(--warning);
+    }
+
+    .ok {
+      color: var(--ok);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <h1>Néstor</h1>
+  <p class="subtitle">Herramienta local de detección de exposición personal</p>
+
+  <section class="card" aria-labelledby="textHeading">
+    <h2 id="textHeading">Análisis de texto, enlaces o número</h2>
+
+    <label for="inputText">Pega aquí contenido que quieres revisar:</label>
+    <textarea
+      id="inputText"
+      spellcheck="true"
+      placeholder="Texto, URL o número telefónico"
+      aria-describedby="textHelp"
+    ></textarea>
+
+    <p id="textHelp" class="small">
+      El análisis se realiza localmente en este navegador.
+    </p>
+
+    <div class="row">
+      <button id="analyzeText" type="button">Analizar localmente</button>
+      <button id="clearText" class="secondary" type="button">Limpiar</button>
+    </div>
+
+    <p id="textResult" class="result" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="phoneHeading">
+    <h2 id="phoneHeading">Comprobar formato de teléfono</h2>
+
+    <label for="phoneInput">Número internacional, incluyendo el prefijo:</label>
+    <input
+      id="phoneInput"
+      type="tel"
+      autocomplete="tel"
+      inputmode="tel"
+      placeholder="+34 612 345 678"
+      aria-describedby="phoneHelp"
+    >
+
+    <p id="phoneHelp" class="small">
+      Solo se comprueba el formato. No busca al titular ni confirma que el
+      número exista o esté activo.
+    </p>
+
+    <button id="checkPhone" type="button">Comprobar formato</button>
+    <p id="phoneResult" class="result" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="socialHeading">
+    <h2 id="socialHeading">Comprobar enlace de red social</h2>
+
+    <label for="socialUrl">Pega un enlace de Instagram, TikTok o Facebook:</label>
+    <input
+      id="socialUrl"
+      type="url"
+      inputmode="url"
+      placeholder="https://www.instagram.com/usuario/"
+      aria-describedby="socialHelp"
+    >
+
+    <p id="socialHelp" class="small">
+      Solo se comprueba HTTPS y el dominio reconocido. No se consulta ni
+      extrae información del perfil.
+    </p>
+
+    <div class="row">
+      <button id="checkSocial" type="button">Comprobar enlace</button>
+      <a
+        id="openSocial"
+        class="button-link hidden"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Abrir enlace</a>
+    </div>
+
+    <p id="socialResult" class="result" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="fileHeading">
+    <h2 id="fileHeading">Análisis de archivo</h2>
+
+    <label for="fileInput">Selecciona un archivo local:</label>
+    <input id="fileInput" type="file" accept="*/*">
+
+    <p class="small">
+      Se calcula una huella local. No se ejecuta ni se transmite el archivo.
+      APK e instaladores solo reciben inspección básica en esta versión.
+    </p>
+
+    <p id="fileResult" class="result" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="planHeading">
+    <h2 id="planHeading">Plan de respuesta ante doxxing</h2>
+
+    <div class="row">
+      <button id="copyPlan" class="secondary" type="button">Copiar plan</button>
+      <button id="clearPlan" class="secondary" type="button">Limpiar resultados</button>
+    </div>
+
+    <ol id="responsePlan">
+      <li>Documenta la publicación sin descargar ni divulgar datos adicionales.</li>
+      <li>Reporta la publicación a la plataforma y conserva enlaces y fechas.</li>
+      <li>Cambia contraseñas desde una conexión segura y activa 2FA.</li>
+      <li>Revisa sesiones abiertas y elimina las que no reconozcas.</li>
+      <li>Oculta dirección, teléfono y datos familiares en redes y servicios.</li>
+      <li>Si existe riesgo inmediato, contacta a las autoridades locales.</li>
+    </ol>
+
+    <p id="copyResult" class="result" aria-live="polite"></p>
+  </section>
+
+  <p class="small">
+    Aviso: este prototipo solo ofrece indicios. No confirma identidad, fraude,
+    ausencia de malware ni el nivel de seguridad de ningún teléfono o archivo.
+  </p>
+</main>
+
+<script>
+"use strict";
+
+const inputText = document.getElementById("inputText");
+const textResult = document.getElementById("textResult");
+const phoneInput = document.getElementById("phoneInput");
+const phoneResult = document.getElementById("phoneResult");
+const socialUrlInput = document.getElementById("socialUrl");
+const socialResult = document.getElementById("socialResult");
+const openSocial = document.getElementById("openSocial");
+const fileInput = document.getElementById("fileInput");
+const fileResult = document.getElementById("fileResult");
+const copyResult = document.getElementById("copyResult");
+
+const ipv4Octet =
+  "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
+
+const ipv4Regex = new RegExp(
+  String.raw`(^|[^\d.])(?:${ipv4Octet}\.){3}${ipv4Octet}(?![\d.])`
+);
+
+const patterns = [
+  {
+    label: "Correo electrónico",
+    regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i
+  },
+  {
+    label: "URL",
+    regex: /\bhttps?:\/\/[^\s]+/i
+  },
+  {
+    label: "Dirección IPv4 válida",
+    regex: ipv4Regex
+  },
+  {
+    label: "CURP o DNI con formato",
+    regex: /\b[A-Z]{4}\d{6}[A-Z0-9]{6,8}\b/i
+  },
+  {
+    label: "Dirección española",
+    regex:
+      /\b(?:calle|avenida|avda|carrer|plaza|paseo)\b/i
+  }
+];
+
+function passesLuhn(value) {
+  const digits = value.replace(/\D/g, "");
+
+  if (digits.length < 13 || digits.length > 19) {
+    return false;
+  }
+
+  if (/^(\d)\1+$/.test(digits)) {
+    return false;
+  }
+
+  let sum = 0;
+  let doubleDigit = false;
+
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let digit = Number(digits[i]);
+
+    if (doubleDigit) {
+      digit *= 2;
+      if (digit > 9) {
+        digit -= 9;
+      }
+    }
+
+    sum += digit;
+    doubleDigit = !doubleDigit;
+  }
+
+  return sum % 10 === 0;
+}
+
+function findLuhnCandidates(text) {
+  const regex = /(^|[^\d])((?:\d[ -]?){12,18}\d)(?![\d -]?\d)/g;
+  const candidates = new Set();
+
+  for (const match of text.matchAll(regex)) {
+    const digits = match[2].replace(/\D/g, "");
+
+    if (passesLuhn(digits)) {
+      candidates.add(`${digits.slice(0, 4)}…${digits.slice(-4)}`);
+    }
+  }
+
+  return [...candidates];
+}
+
+function maskPhone(phone) {
+  const digits = phone.replace(/\D/g, "");
+
+  if (digits.length < 7) {
+    return null;
+  }
+
+  return `${digits.slice(0, 3)}…${digits.slice(-2)}`;
+}
+
+function findPhoneCandidates(text) {
+  const contextWords =
+    /\b(tel[eé]fono|m[oó]vil|celular|whatsapp|llamar|contacto|phone|mobile|tel)\b/i;
+
+  const candidateRegex =
+    /(?<![\w])(?:\+?\d[\d\s().-]{5,23}\d)(?![\w])/g;
+
+  const found = new Map();
+
+  for (const match of text.matchAll(candidateRegex)) {
+    const candidate = match[0].trim();
+    const digits = candidate.replace(/\D/g, "");
+
+    if (digits.length < 7 || digits.length > 15) {
+      continue;
+    }
+
+    if (
+      /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(candidate) ||
+      /^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$/.test(candidate)
+    ) {
+      continue;
+    }
+
+    const start = match.index;
+    const end = start + candidate.length;
+    const nearbyText = text.slice(
+      Math.max(0, start - 35),
+      end + 35
+    );
+
+    const hasPhoneContext = contextWords.test(nearbyText);
+    const hasPhoneFormatting = /[+(). -]/.test(candidate);
+
+    if (!hasPhoneContext && !hasPhoneFormatting) {
+      continue;
+    }
+
+    const masked = maskPhone(candidate);
+
+    if (masked) {
+      found.set(masked, masked);
+    }
+  }
+
+  return [...found.values()];
+}
+
+function analyzeText() {
+  const text = inputText.value.trim();
+  textResult.textContent = "";
+
+  if (!text) {
+    textResult.textContent = "No hay contenido para analizar.";
+    textResult.className = "result warning";
+    return;
+  }
+
+  const findings = [];
+
+  for (const pattern of patterns) {
+    if (pattern.regex.test(text)) {
+      findings.push(pattern.label);
+    }
+  }
+
+  const possibleCards = findLuhnCandidates(text);
+
+  if (possibleCards.length) {
+    findings.push(
+      `Posible número de tarjeta válido por Luhn (${possibleCards.join(", ")})`
+    );
+  }
+
+  const phones = findPhoneCandidates(text);
+
+  if (phones.length) {
+    findings.push(
+      `Posible número telefónico (${phones.join(", ")})`
+    );
+  }
+
+  if (
+    /\b(?:password|contraseña|passphrase)\b\s*[:=]\s*\S+/i.test(text)
+  ) {
+    findings.push("Posible contraseña");
+  }
+
+  if (
+    /\b(?:api[_-]?key|token|secret|private[_-]?key)\b/i.test(text)
+  ) {
+    findings.push("Posible credencial o clave");
+  }
+
+  if (!findings.length) {
+    textResult.className = "result ok";
+    textResult.textContent =
+      "Sin patrones sensibles conocidos detectados.\n" +
+      "Esto no demuestra que el contenido sea seguro.";
+    return;
+  }
+
+  textResult.className = "result danger";
+  textResult.textContent =
+    "Posibles datos sensibles detectados:\n- " +
+    findings.join("\n- ") +
+    "\n\nRecomendación: elimina datos innecesarios " +
+    "y usa solo canales seguros.";
+}
+
+async function sha256(file) {
+  const buffer = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+
+  return [...new Uint8Array(digest)]
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function analyzeFile(file) {
+  fileResult.textContent = "Calculando huella local…";
+
+  if (!file) {
+    fileResult.textContent = "";
+    return;
+  }
+
+  if (!window.crypto?.subtle) {
+    fileResult.className = "result danger";
+    fileResult.textContent =
+      "Este navegador no permite calcular SHA-256 de forma segura.";
+    return;
+  }
+
+  try {
+    const hash = await sha256(file);
+    const warnings = [];
+    const name = file.name.toLowerCase();
+
+    if (
+      /\.(apk|exe|msi|bat|cmd|scr|ps1|vbs|jar|dmg|pkg)$/i.test(name)
+    ) {
+      warnings.push("Tipo de archivo ejecutable o instalador");
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      warnings.push("Archivo mayor de 100 MB");
+    }
+
+    if (!file.type) {
+      warnings.push("Tipo MIME no informado");
+    }
+
+    let output =
+      `Nombre: ${file.name}\n` +
+      `Tamaño: ${file.size} bytes\n` +
+      `Tipo: ${file.type || "desconocido"}\n` +
+      `SHA-256: ${hash}\n`;
+
+    if (warnings.length) {
+      output +=
+        "\nIndicadores básicos:\n- " +
+        warnings.join("\n- ") +
+        "\n\nNo ejecutes el archivo. Para una clasificación fiable " +
+        "se requiere análisis profesional o un motor externo autorizado.";
+    } else {
+      output +=
+        "\nNo se encontraron indicadores básicos. " +
+        "Esto no demuestra que el archivo sea seguro.";
+    }
+
+    fileResult.className = "result";
+    fileResult.textContent = output;
+  } catch {
+    fileResult.className = "result danger";
+    fileResult.textContent =
+      "No fue posible leer el archivo localmente.";
+  }
+}
+
+document.getElementById("analyzeText")
+  .addEventListener("click", analyzeText);
+
+document.getElementById("clearText")
+  .addEventListener("click", () => {
+    inputText.value = "";
+    textResult.textContent = "";
+    textResult.className = "result";
+    inputText.focus();
+  });
+
+document.getElementById("checkPhone")
+  .addEventListener("click", () => {
+    const value = phoneInput.value.trim();
+    const digits = value.replace(/\D/g, "");
+
+    phoneResult.textContent = "";
+
+    if (!value.startsWith("+")) {
+      phoneResult.className = "result warning";
+      phoneResult.textContent =
+        "Escribe el número en formato internacional, comenzando con +.";
+      return;
+    }
+
+    if (!/^\+[1-9]\d{6,14}$/.test(`+${digits}`)) {
+      phoneResult.className = "result danger";
+      phoneResult.textContent =
+        "Formato no válido. Usa + seguido de 7 a 15 dígitos.";
+      return;
+    }
+
+    phoneResult.className = "result ok";
+    phoneResult.textContent =
+      `Formato internacional plausible: ${maskPhone(value)}. ` +
+      "No confirma que el número exista, esté activo ni pertenezca a alguien.";
+  });
+
+const socialHosts = new Map([
+  ["instagram.com", "Instagram"],
+  ["www.instagram.com", "Instagram"],
+  ["m.instagram.com", "Instagram"],
+  ["tiktok.com", "TikTok"],
+  ["www.tiktok.com", "TikTok"],
+  ["vm.tiktok.com", "TikTok"],
+  ["facebook.com", "Facebook"],
+  ["www.facebook.com", "Facebook"],
+  ["m.facebook.com", "Facebook"],
+  ["fb.com", "Facebook"],
+  ["www.fb.com", "Facebook"]
+]);
+
+document.getElementById("checkSocial")
+  .addEventListener("click", () => {
+    socialResult.textContent = "";
+    openSocial.classList.add("hidden");
+    openSocial.removeAttribute("href");
+
+    let url;
+
+    try {
+      url = new URL(socialUrlInput.value.trim());
+    } catch {
+      socialResult.className = "result warning";
+      socialResult.textContent =
+        "Escribe una URL completa y válida.";
+      return;
+    }
+
+    if (url.protocol !== "https:") {
+      socialResult.className = "result danger";
+      socialResult.textContent =
+        "Por seguridad, el enlace debe usar HTTPS.";
+      return;
+    }
+
+    if (url.username || url.password) {
+      socialResult.className = "result danger";
+      socialResult.textContent =
+        "No se aceptan enlaces con credenciales incorporadas.";
+      return;
+    }
+
+    const platform =
+      socialHosts.get(url.hostname.toLowerCase());
+
+    if (!platform) {
+      socialResult.className = "result warning";
+      socialResult.textContent =
+        "El dominio no coincide con los dominios admitidos.";
+      return;
+    }
+
+    url.search = "";
+    url.hash = "";
+
+    socialResult.className = "result ok";
+    socialResult.textContent =
+      `Enlace HTTPS de ${platform}. ` +
+      "No se ha consultado ni verificado el perfil.";
+
+    openSocial.href = url.href;
+    openSocial.textContent = `Abrir en ${platform}`;
+    openSocial.classList.remove("hidden");
+  });
+
+fileInput.addEventListener("change", () => {
+  analyzeFile(fileInput.files[0]);
+});
+
+document.getElementById("copyPlan")
+  .addEventListener("click", async () => {
+    const copyButton = document.getElementById("copyPlan");
+    const plan =
+      document.getElementById("responsePlan").innerText;
+
+    copyResult.className = "result";
+
+    try {
+      await navigator.clipboard.writeText(plan);
+
+      copyButton.textContent = "Plan copiado";
+      copyResult.textContent =
+        "El plan se ha copiado al portapapeles.";
+
+      window.setTimeout(() => {
+        copyButton.textContent = "Copiar plan";
+      }, 2000);
+    } catch {
+      copyResult.className = "result warning";
+      copyResult.textContent =
+        "No fue posible acceder al portapapeles. " +
+        "Puedes seleccionar y copiar el plan manualmente.";
+    }
+  });
+
+document.getElementById("clearPlan")
+  .addEventListener("click", () => {
+    inputText.value = "";
+    textResult.textContent = "";
+    textResult.className = "result";
+
+    phoneInput.value = "";
+    phoneResult.textContent = "";
+    phoneResult.className = "result";
+
+    socialUrlInput.value = "";
+    socialResult.textContent = "";
+    socialResult.className = "result";
+    openSocial.classList.add("hidden");
+    openSocial.removeAttribute("href");
+
+    fileInput.value = "";
+    fileResult.textContent = "";
+    fileResult.className = "result";
+
+    copyResult.textContent = "";
+    copyResult.className = "result";
+
+    inputText.focus();
+  });
+</script>
+</body>
+  </html>
